@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Astrum — Astronomi Sederhana & Keren</title>
+  <meta name="description" content="Situs astronomi sederhana: fakta planet, event langit, dan galeri — desain minimalis, responsif, dan cepat."/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0f1a;        /* latar gelap */
+      --panel:#0f1422;     /* kartu */
+      --text:#e6ebff;      /* teks utama */
+      --muted:#a8b3d1;     /* teks sekunder */
+      --accent:#6ea8ff;    /* aksen */
+      --accent-2:#9c6bff;  /* gradien */
+      --ring: 0 0 0 2px color-mix(in oklab, var(--accent) 40%, transparent);
+      --radius: 18px;
+      --shadow: 0 20px 60px rgba(0,0,0,.45);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--text); background:var(--bg); line-height:1.6; overflow-x:hidden;
+    }
+    a{color:inherit; text-decoration:none}
+    .wrap{max-width:1100px; margin:0 auto; padding:24px}
+
+    /* NAV */
+    header{position:sticky; top:0; z-index:10; backdrop-filter:saturate(140%) blur(8px)}
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 18px; border-radius:calc(var(--radius) + 8px);
+      background: linear-gradient(180deg, rgba(22,29,48,.75), rgba(11,15,26,.65));
+      border:1px solid rgba(255,255,255,.06);
+      box-shadow: var(--shadow);
+    }
+    .brand{display:flex; gap:10px; align-items:center; font-weight:800; letter-spacing:.3px}
+    .badge{font-size:12px; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.08); color:var(--muted)}
+    .actions{display:flex; gap:10px}
+    .btn{
+      display:inline-flex; gap:8px; align-items:center; padding:10px 14px; border-radius:12px;
+      background:#12192b; border:1px solid rgba(255,255,255,.08); color:var(--text);
+      transition:transform .15s ease, border-color .15s ease, background .15s ease; cursor:pointer;
+    }
+    .btn:hover{transform:translateY(-2px); border-color:rgba(255,255,255,.18)}
+    .btn.accent{background:linear-gradient(135deg, var(--accent), var(--accent-2)); border-color:transparent}
+
+    /* HERO */
+    .hero{position:relative; border-radius:var(--radius); overflow:hidden; margin-top:18px}
+    .hero-inner{position:relative; z-index:1; padding:80px 24px}
+    .title{font-size:clamp(28px, 5vw, 56px); line-height:1.05; letter-spacing:.3px; margin:0 0 10px; font-weight:800}
+    .subtitle{color:var(--muted); font-size:clamp(14px, 2.4vw, 18px); max-width:60ch}
+
+    /* STARFIELD CANVAS BACKDROP */
+    #space{position:absolute; inset:0; z-index:0; display:block; background:radial-gradient(1200px 600px at 20% -10%, rgba(110,168,255,.25), transparent), radial-gradient(800px 400px at 110% 10%, rgba(156,107,255,.25), transparent), #070b15}
+
+    /* SECTION */
+    section{margin:42px 0}
+    h2{margin:0 0 16px; font-size:22px}
+    p.lead{margin-top:0; color:var(--muted)}
+
+    /* GRID CARDS */
+    .grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px}
+    .card{
+      position:relative; background:linear-gradient(180deg, #0e1425, #0b1020);
+      border:1px solid rgba(255,255,255,.06); border-radius:16px; padding:18px; overflow:hidden;
+      transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .card:hover{transform:translateY(-4px); border-color:rgba(255,255,255,.14); box-shadow:0 16px 48px rgba(0,0,0,.6)}
+    .pill{font-size:12px; letter-spacing:.2px; color:var(--muted); background:rgba(255,255,255,.06); padding:4px 10px; border-radius:999px}
+    .meta{display:flex; gap:10px; align-items:center; margin-bottom:10px}
+    .card h3{margin:8px 0 6px; font-size:18px}
+    .card p{margin:0; color:var(--muted)}
+
+    /* PLANET ART (SVG via CSS) */
+    .planet{width:92px; height:92px; border-radius:50%; margin-left:auto; filter:drop-shadow(0 10px 20px rgba(110,168,255,.25))}
+    .planet[data-type="sun"]{background:conic-gradient(from 0deg, #ffcc33, #ff8833, #ffd966, #ffcc33)}
+    .planet[data-type="rock"]{background:radial-gradient(circle at 35% 35%, #d0d7ff 0 30%, #9ab1ff 60%, #728dff 100%)}
+    .planet[data-type="gas"]{background:repeating-linear-gradient(30deg, #8bc1ff 0 10px, #6ea8ff 10px 20px, #9c6bff 20px 30px)}
+    .planet[data-type="ring"]{position:relative; background:radial-gradient(circle at 40% 40%, #c8d5ff 0 30%, #95aaff 65%, #728dff 100%)}
+    .planet[data-type="ring"]::after{content:""; position:absolute; inset:-6px -18px; border-radius:50%; border:6px solid rgba(255,255,255,.25); transform:rotate(-15deg)}
+
+    /* FACT LIST */
+    .facts{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px}
+    .fact{background:linear-gradient(180deg, #0e1425, #0b1020); border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:14px}
+    .fact strong{display:block}
+
+    /* FOOTER */
+    footer{margin:56px 0 24px; color:var(--muted); text-align:center}
+
+    /* ACCESSIBILITY */
+    @media (prefers-reduced-motion: reduce){
+      .btn, .card{transition:none}
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <nav class="nav" aria-label="Navigasi utama">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" stroke="url(#g)" stroke-width="2"/>
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="24" y2="24">
+              <stop stop-color="var(--accent)"/>
+              <stop offset="1" stop-color="var(--accent-2)"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        Astrum <span class="badge">Astronomi</span>
+      </div>
+      <div class="actions">
+        <button class="btn" id="themeBtn" aria-label="Ganti tema">🌓 <span>Mode</span></button>
+        <a class="btn accent" href="#planet" aria-label="Lihat planet">Lihat Planet</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-label="Pembuka">
+      <canvas id="space" aria-hidden="true"></canvas>
+      <div class="hero-inner">
+        <h1 class="title">Jelajahi Keindahan Langit Malam</h1>
+        <p class="subtitle">Ringkas, cepat, dan informatif. Temukan fakta planet, pelajari peristiwa langit terbaru, dan nikmati galeri kosmik dalam desain yang minimalis namun tetap keren.</p>
+        <div style="margin-top:22px; display:flex; gap:10px; flex-wrap:wrap">
+          <a class="btn accent" href="#fakta">Mulai Eksplorasi</a>
+          <a class="btn" href="#galeri">Buka Galeri</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="planet" aria-label="Planet-planet">
+      <h2>Planet Populer</h2>
+      <p class="lead">Gambaran cepat tentang beberapa objek di Tata Surya.</p>
+      <div class="grid" id="planetGrid" role="list"></div>
+    </section>
+
+    <section id="fakta" aria-label="Fakta singkat">
+      <h2>Fakta Singkat</h2>
+      <div class="facts">
+        <div class="fact"><strong>Kecepatan cahaya</strong>≈ 300.000 km/detik — batas alam semesta untuk informasi.</div>
+        <div class="fact"><strong>Galaksi Bimasakti</strong>Diameter ±100.000 tahun cahaya dengan ±100–400 miliar bintang.</div>
+        <div class="fact"><strong>Bulan</strong>Selalu menampilkan sisi yang sama ke Bumi karena penguncian gravitasi.</div>
+        <div class="fact"><strong>Teleskop</strong>Semakin besar <em>aperture</em>, semakin banyak cahaya masuk → detail lebih jelas.</div>
+      </div>
+    </section>
+
+    <section id="galeri" aria-label="Galeri kosmik">
+      <h2>Galeri Kosmik</h2>
+      <p class="lead">Ilustrasi vektor ringan, tanpa gambar berat — tetap kencang.</p>
+      <div class="grid">
+        <div class="card" aria-label="Nebula">
+          <div class="meta"><span class="pill">Nebula</span></div>
+          <h3>RCW • Emisi</h3>
+          <p>Gas terionisasi bersinar membentuk bentuk awan menawan.</p>
+          <div class="planet" data-type="gas" style="width:100%; height:120px; border-radius:12px; margin-top:12px"></div>
+        </div>
+        <div class="card" aria-label="Galaksi spiral">
+          <div class="meta"><span class="pill">Galaksi</span></div>
+          <h3>Spiral</h3>
+          <p>Lengan spiral berisi bintang muda dan daerah pembentukan bintang.</p>
+          <div class="planet" data-type="ring" style="width:100%; height:120px; border-radius:12px; margin-top:12px"></div>
+        </div>
+        <div class="card" aria-label="Bintang">
+          <div class="meta"><span class="pill">Bintang</span></div>
+          <h3>Katai Kuning</h3>
+          <p>Kategori bintang seperti Matahari kita — stabil dan lama hidupnya.</p>
+          <div class="planet" data-type="sun" style="width:100%; height:120px; border-radius:12px; margin-top:12px"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Dibuat dengan ❤ untuk pembelajar astronomi. • Satu file, cepat dimuat.
+    </footer>
+  </main>
+
+  <script>
+    // ===== Starfield minimal di canvas hero =====
+    const canvas = document.getElementById('space');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    const DPR = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+
+    function resize(){
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width * DPR; canvas.height = Math.max(260, rect.height) * DPR;
+      canvas.style.height = Math.max(260, rect.height) + 'px';
+      gen();
+    }
+    function gen(){
+      const count = Math.floor((canvas.width * canvas.height) / (12000 * DPR)); 
+      stars = Array.from({length: count}, () => ({
+        x: Math.random()*canvas.width,
+        y: Math.random()*canvas.height,
+        r: Math.random()*1.6*DPR + 0.2,
+        s: Math.random()*0.6 + 0.2
+      }));
+    }
+    function draw(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      for(const st of stars){
+        ctx.globalAlpha = 0.6 + Math.sin((Date.now()/1000 + st.x)*st.s)*0.4;
+        ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI*2); ctx.fillStyle = '#e6ebff'; ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+    resize(); draw();
+    window.addEventListener('resize', resize);
+
+    // ===== Data planet & render kartu =====
+    const planets = [
+      { name: 'Matahari', type:'sun', tag:'Bintang', info:'Pusat Tata Surya; menyumbang >99% massa sistem.', dist:'—', day:'—' },
+      { name: 'Merkurius', type:'rock', tag:'Planet Batu', info:'Planet terkecil & terdekat dengan Matahari.', dist:'58 jt km', day:'59 hari' },
+      { name: 'Venus', type:'rock', tag:'Planet Batu', info:'Atmosfer tebal; efek rumah kaca ekstrem.', dist:'108 jt km', day:'243 hari' },
+      { name: 'Bumi', type:'rock', tag:'Planet Batu', info:'Satu-satunya tempat kehidupan yang kita kenal.', dist:'150 jt km', day:'24 jam' },
+      { name: 'Jupiter', type:'gas', tag:'Raksasa Gas', info:'Planet terbesar; Bintik Merah Besar.', dist:'778 jt km', day:'10 jam' },
+      { name: 'Saturnus', type:'ring', tag:'Raksasa Gas', info:'Cincin paling mencolok di Tata Surya.', dist:'1,4 miliar km', day:'10.7 jam' } 
+  ];
+
+    const grid = document.getElementById('planetGrid');
+    for(const p of planets){
+      const el = document.createElement('article');
+      el.className = 'card'; el.setAttribute('role','listitem');
+      el.innerHTML = `
+        <div class="meta"><span class="pill">${p.tag}</span><span class="pill">Hari: ${p.day}</span><span class="pill">Jarak: ${p.dist}</span></div>
+        <h3>${p.name}</h3>
+        <p>${p.info}</p>
+        <div class="planet" data-type="${p.type}" aria-hidden="true"></div>
+      `;
+      grid.appendChild(el);
+    }
+
+    // ===== Toggle tema aksen (gradasi) =====
+    const themeBtn = document.getElementById('themeBtn');
+    let alt = false;
+    const schemes = [
+      ['#6ea8ff', '#9c6bff'], // default
+      ['#29d3a1', '#2f7cff'],
+      ['#ffb86b', '#ff6ea9']
+    ];
+    themeBtn.addEventListener('click', () => {
+      alt = !alt; const [a,b] = schemes[(Math.floor(Math.random()*schemes.length))];
+      document.documentElement.style.setProperty('--accent', a);
+      document.documentElement.style.setProperty('--accent-2', b);
+      themeBtn.style.boxShadow = 'var(--ring)';
+      setTimeout(()=> themeBtn.style.boxShadow = 'none', 250);
+    });
+  </script>
+</body>
+</html> 
